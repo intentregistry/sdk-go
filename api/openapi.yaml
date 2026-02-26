@@ -1,0 +1,361 @@
+openapi: 3.0.3
+info:
+  description: REST API for the Intent Ecosystem (source of truth for clients and
+    SDKs).
+  title: Intent API
+  version: 0.1.0
+servers:
+- description: Local dev
+  url: http://localhost:3001
+tags:
+- description: Service health checks
+  name: Health
+- description: Authentication endpoints
+  name: Auth
+- description: User management
+  name: Users
+- description: Intent definitions and execution
+  name: Intents
+- description: Projects/workspaces
+  name: Projects
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+          description: Service is healthy
+      summary: Health check
+      tags:
+      - Health
+  /v1/auth/login:
+    post:
+      operationId: authLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+          description: Login successful
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid credentials
+      summary: Login with email and password
+      tags:
+      - Auth
+  /v1/users/me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: Current user
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - bearerAuth: []
+      summary: Get current user profile
+      tags:
+      - Users
+  /v1/intents:
+    get:
+      operationId: listIntents
+      parameters:
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          maximum: 200
+          minimum: 1
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntentListResponse'
+          description: A list of intents
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - bearerAuth: []
+      summary: List intents
+      tags:
+      - Intents
+    post:
+      operationId: createIntent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntentCreateRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intent'
+          description: Created intent
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid payload
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - bearerAuth: []
+      summary: Create a new intent
+      tags:
+      - Intents
+  /v1/intents/{intentId}:
+    get:
+      operationId: getIntentById
+      parameters:
+      - explode: false
+        in: path
+        name: intentId
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intent'
+          description: Intent
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not found
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - bearerAuth: []
+      summary: Get intent by id
+      tags:
+      - Intents
+components:
+  schemas:
+    HealthResponse:
+      example:
+        status: ok
+        timestamp: 2000-01-23T04:56:07.000+00:00
+      properties:
+        status:
+          enum:
+          - ok
+          type: string
+        timestamp:
+          format: date-time
+          type: string
+      required:
+      - status
+      - timestamp
+      type: object
+    ErrorResponse:
+      example:
+        requestId: requestId
+        error: unauthorized
+        message: You are not authorized
+      properties:
+        error:
+          example: unauthorized
+          type: string
+        message:
+          example: You are not authorized
+          type: string
+        requestId:
+          nullable: true
+          type: string
+      required:
+      - error
+      - message
+      type: object
+    LoginRequest:
+      example:
+        password: password
+        email: email
+      properties:
+        email:
+          format: email
+          type: string
+        password:
+          minLength: 8
+          type: string
+      required:
+      - email
+      - password
+      type: object
+    AuthTokens:
+      example:
+        expiresIn: 0
+        accessToken: accessToken
+        refreshToken: refreshToken
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          description: Seconds until expiration
+          type: integer
+      required:
+      - accessToken
+      - expiresIn
+      - refreshToken
+      type: object
+    User:
+      example:
+        createdAt: 2000-01-23T04:56:07.000+00:00
+        name: name
+        id: id
+        email: email
+      properties:
+        id:
+          type: string
+        email:
+          format: email
+          type: string
+        name:
+          nullable: true
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+      required:
+      - createdAt
+      - email
+      - id
+      type: object
+    Intent:
+      example:
+        createdAt: 2000-01-23T04:56:07.000+00:00
+        description: description
+        id: id
+        title: List users
+        version: 1.0.0
+        key: users.list
+      properties:
+        id:
+          type: string
+        key:
+          description: Unique intent key (slug-like)
+          example: users.list
+          type: string
+        title:
+          example: List users
+          type: string
+        description:
+          nullable: true
+          type: string
+        version:
+          example: 1.0.0
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+      required:
+      - createdAt
+      - id
+      - key
+      - title
+      type: object
+    IntentCreateRequest:
+      example:
+        description: description
+        title: title
+        key: key
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        description:
+          nullable: true
+          type: string
+      required:
+      - key
+      - title
+      type: object
+    IntentListResponse:
+      example:
+        nextCursor: nextCursor
+        items:
+        - createdAt: 2000-01-23T04:56:07.000+00:00
+          description: description
+          id: id
+          title: List users
+          version: 1.0.0
+          key: users.list
+        - createdAt: 2000-01-23T04:56:07.000+00:00
+          description: description
+          id: id
+          title: List users
+          version: 1.0.0
+          key: users.list
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/Intent'
+          type: array
+        nextCursor:
+          nullable: true
+          type: string
+      required:
+      - items
+      type: object
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http
