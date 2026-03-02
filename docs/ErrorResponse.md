@@ -5,14 +5,13 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Error** | **string** |  | 
-**Message** | **string** |  | 
-**RequestId** | Pointer to **NullableString** |  | [optional] 
+**Message** | Pointer to **NullableString** |  | [optional] 
 
 ## Methods
 
 ### NewErrorResponse
 
-`func NewErrorResponse(error_ string, message string, ) *ErrorResponse`
+`func NewErrorResponse(error_ string, ) *ErrorResponse`
 
 NewErrorResponse instantiates a new ErrorResponse object
 This constructor will assign default values to properties that have it defined,
@@ -66,42 +65,22 @@ and a boolean to check if the value has been set.
 
 SetMessage sets Message field to given value.
 
+### HasMessage
 
-### GetRequestId
+`func (o *ErrorResponse) HasMessage() bool`
 
-`func (o *ErrorResponse) GetRequestId() string`
+HasMessage returns a boolean if a field has been set.
 
-GetRequestId returns the RequestId field if non-nil, zero value otherwise.
+### SetMessageNil
 
-### GetRequestIdOk
+`func (o *ErrorResponse) SetMessageNil(b bool)`
 
-`func (o *ErrorResponse) GetRequestIdOk() (*string, bool)`
+ SetMessageNil sets the value for Message to be an explicit nil
 
-GetRequestIdOk returns a tuple with the RequestId field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
+### UnsetMessage
+`func (o *ErrorResponse) UnsetMessage()`
 
-### SetRequestId
-
-`func (o *ErrorResponse) SetRequestId(v string)`
-
-SetRequestId sets RequestId field to given value.
-
-### HasRequestId
-
-`func (o *ErrorResponse) HasRequestId() bool`
-
-HasRequestId returns a boolean if a field has been set.
-
-### SetRequestIdNil
-
-`func (o *ErrorResponse) SetRequestIdNil(b bool)`
-
- SetRequestIdNil sets the value for RequestId to be an explicit nil
-
-### UnsetRequestId
-`func (o *ErrorResponse) UnsetRequestId()`
-
-UnsetRequestId ensures that no value is present for RequestId, not even an explicit nil
+UnsetMessage ensures that no value is present for Message, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

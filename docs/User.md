@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Id** | **string** |  | 
+**Id** | **int32** |  | 
 **Email** | **string** |  | 
 **Name** | Pointer to **NullableString** |  | [optional] 
 **CreatedAt** | **time.Time** |  | 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 
 ### NewUser
 
-`func NewUser(id string, email string, createdAt time.Time, ) *User`
+`func NewUser(id int32, email string, createdAt time.Time, ) *User`
 
 NewUser instantiates a new User object
 This constructor will assign default values to properties that have it defined,
@@ -30,20 +30,20 @@ but it doesn't guarantee that properties required by API are set
 
 ### GetId
 
-`func (o *User) GetId() string`
+`func (o *User) GetId() int32`
 
 GetId returns the Id field if non-nil, zero value otherwise.
 
 ### GetIdOk
 
-`func (o *User) GetIdOk() (*string, bool)`
+`func (o *User) GetIdOk() (*int32, bool)`
 
 GetIdOk returns a tuple with the Id field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetId
 
-`func (o *User) SetId(v string)`
+`func (o *User) SetId(v int32)`
 
 SetId sets Id field to given value.
 

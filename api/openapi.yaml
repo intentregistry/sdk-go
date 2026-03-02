@@ -1,23 +1,19 @@
 openapi: 3.0.3
 info:
-  description: REST API for the Intent Ecosystem (source of truth for clients and
-    SDKs).
+  description: REST API for the Intent Ecosystem.
   title: Intent API
-  version: 0.1.0
+  version: 0.2.0
 servers:
 - description: Local dev
   url: http://localhost:3001
 tags:
-- description: Service health checks
-  name: Health
-- description: Authentication endpoints
-  name: Auth
-- description: User management
-  name: Users
-- description: Intent definitions and execution
-  name: Intents
-- description: Projects/workspaces
-  name: Projects
+- name: Health
+- name: Auth
+- name: Packages
+- name: Registry Governance
+- name: Registry Index
+- name: Trusted Publishing
+- name: Scopes
 paths:
   /health:
     get:
@@ -32,6 +28,25 @@ paths:
       summary: Health check
       tags:
       - Health
+  /v1/auth/signup:
+    post:
+      operationId: authSignup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+          description: Account created
+      summary: Create account and start session
+      tags:
+      - Auth
   /v1/auth/login:
     post:
       operationId: authLogin
@@ -46,7 +61,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthTokens'
+                $ref: '#/components/schemas/AuthSessionResponse'
           description: Login successful
         "401":
           content:
@@ -57,133 +72,492 @@ paths:
       summary: Login with email and password
       tags:
       - Auth
-  /v1/users/me:
-    get:
-      operationId: getMe
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-          description: Current user
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Unauthorized
-      security:
-      - bearerAuth: []
-      summary: Get current user profile
-      tags:
-      - Users
-  /v1/intents:
-    get:
-      operationId: listIntents
-      parameters:
-      - explode: true
-        in: query
-        name: limit
-        required: false
-        schema:
-          default: 50
-          maximum: 200
-          minimum: 1
-          type: integer
-        style: form
-      - explode: true
-        in: query
-        name: cursor
-        required: false
-        schema:
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/IntentListResponse'
-          description: A list of intents
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Unauthorized
-      security:
-      - bearerAuth: []
-      summary: List intents
-      tags:
-      - Intents
+  /v1/auth/refresh:
     post:
-      operationId: createIntent
+      operationId: authRefresh
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/IntentCreateRequest'
+              $ref: '#/components/schemas/authRefresh_request'
         required: true
       responses:
-        "201":
+        "200":
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Intent'
-          description: Created intent
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Invalid payload
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Unauthorized
+                $ref: '#/components/schemas/AuthSessionResponse'
+          description: Refresh successful
+      summary: Refresh access token
+      tags:
+      - Auth
+  /v1/auth/logout:
+    post:
+      operationId: authLogout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/authLogout_request'
+        required: false
+      responses:
+        "200":
+          description: Logout complete
       security:
       - bearerAuth: []
-      summary: Create a new intent
+      summary: Logout and revoke refresh sessions
       tags:
-      - Intents
-  /v1/intents/{intentId}:
+      - Auth
+  /v1/auth/password/reset/request:
+    post:
+      operationId: authPasswordResetRequest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/authPasswordResetRequest_request'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/authPasswordResetRequest_200_response'
+          description: Request accepted
+      summary: Request password reset
+      tags:
+      - Auth
+  /v1/auth/password/reset/confirm:
+    post:
+      operationId: authPasswordResetConfirm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/authPasswordResetConfirm_request'
+        required: true
+      responses:
+        "200":
+          description: Password changed
+      summary: Confirm password reset
+      tags:
+      - Auth
+  /v1/auth/tokens:
     get:
-      operationId: getIntentById
+      operationId: listPATs
+      responses:
+        "200":
+          description: Token list
+      security:
+      - bearerAuth: []
+      summary: List personal access tokens (PAT)
+      tags:
+      - Auth
+    post:
+      operationId: createPAT
+      responses:
+        "201":
+          description: Token created
+      security:
+      - bearerAuth: []
+      summary: Create PAT
+      tags:
+      - Auth
+  /v1/auth/tokens/{id}:
+    delete:
+      operationId: deletePAT
       parameters:
       - explode: false
         in: path
-        name: intentId
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          description: Token deleted
+      security:
+      - bearerAuth: []
+      summary: Delete PAT
+      tags:
+      - Auth
+  /v1/packages/{scope}/{name}/resolve:
+    get:
+      operationId: resolvePackage
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: version
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: channel
+        required: false
+        schema:
+          enum:
+          - latest
+          - stable
+          - beta
+          - nightly
+          type: string
+        style: form
+      responses:
+        "200":
+          description: Resolution result
+      summary: Resolve package install target
+      tags:
+      - Packages
+  /v1/packages/{scope}/{name}/versions/{version}/deprecate:
+    put:
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: version
         required: true
         schema:
           type: string
         style: simple
       responses:
         "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Intent'
-          description: Intent
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Not found
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Unauthorized
+          description: Deprecation updated
       security:
       - bearerAuth: []
-      summary: Get intent by id
+      summary: Deprecate or clear deprecation for a version
       tags:
-      - Intents
+      - Registry Governance
+  /v1/packages/{scope}/{name}/versions/{version}/quarantine:
+    put:
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: version
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Version quarantined
+        "429":
+          description: Governance mutation cooldown/rate cap exceeded
+      security:
+      - bearerAuth: []
+      summary: Quarantine a version (admin)
+      tags:
+      - Registry Governance
+  /v1/packages/{scope}/{name}/versions/{version}/unquarantine:
+    put:
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: version
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Version unquarantined
+        "429":
+          description: Governance mutation cooldown/rate cap exceeded
+      security:
+      - bearerAuth: []
+      summary: Remove quarantine from a version (admin)
+      tags:
+      - Registry Governance
+  /v1/packages/{scope}/{name}/tags:
+    get:
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Dist-tags map
+      summary: List dist-tags for a package
+      tags:
+      - Registry Governance
+  /v1/packages/{scope}/{name}/tags/{tag}:
+    put:
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: tag
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Tag updated
+        "429":
+          description: Governance mutation cooldown/rate cap exceeded
+      security:
+      - bearerAuth: []
+      summary: Set dist-tag target version (admin)
+      tags:
+      - Registry Governance
+  /v1/packages/{scope}/{name}/versions/{version}/provenance:
+    get:
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: version
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Provenance record
+      summary: Get provenance for a package version
+      tags:
+      - Trusted Publishing
+    put:
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: version
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Provenance updated
+      security:
+      - bearerAuth: []
+      summary: Upsert provenance for a package version
+      tags:
+      - Trusted Publishing
+  /v1/publish/oidc/exchange:
+    post:
+      responses:
+        "201":
+          description: Exchange successful
+        "409":
+          description: Replay detected for active trusted publish session
+        "403":
+          description: Trust policy validation failed
+      summary: Exchange trusted OIDC identity for short-lived publish token
+      tags:
+      - Trusted Publishing
+  /v1/scopes:
+    get:
+      responses:
+        "200":
+          description: Scope list
+      security:
+      - bearerAuth: []
+      summary: List scopes and verification posture
+      tags:
+      - Scopes
+    post:
+      responses:
+        "201":
+          description: Scope created
+      security:
+      - bearerAuth: []
+      summary: Create scope with trust metadata
+      tags:
+      - Scopes
+  /v1/scopes/{name}:
+    get:
+      parameters:
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Scope
+        "404":
+          description: Scope not found
+      security:
+      - bearerAuth: []
+      summary: Get scope by name
+      tags:
+      - Scopes
+  /v1/scopes/{name}/verification:
+    put:
+      parameters:
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Scope updated
+        "404":
+          description: Scope not found
+      security:
+      - bearerAuth: []
+      summary: Update scope verification status (admin)
+      tags:
+      - Scopes
+  /v1/index/pkg/{scope}/{name}:
+    get:
+      parameters:
+      - explode: false
+        in: path
+        name: scope
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Index package document
+        "304":
+          description: Not modified
+      summary: Compact package metadata for clients
+      tags:
+      - Registry Index
+  /v1/index/changes:
+    get:
+      parameters:
+      - explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          format: int64
+          type: integer
+        style: form
+      responses:
+        "200":
+          description: Changes feed
+        "304":
+          description: Not modified
+      summary: Incremental index change feed
+      tags:
+      - Registry Index
 components:
   schemas:
     HealthResponse:
@@ -204,22 +578,35 @@ components:
       type: object
     ErrorResponse:
       example:
-        requestId: requestId
-        error: unauthorized
-        message: You are not authorized
+        error: error
+        message: message
       properties:
         error:
-          example: unauthorized
           type: string
         message:
-          example: You are not authorized
-          type: string
-        requestId:
           nullable: true
           type: string
       required:
       - error
-      - message
+      type: object
+    SignupRequest:
+      example:
+        password: password
+        name: name
+        email: email
+      properties:
+        email:
+          format: email
+          type: string
+        password:
+          minLength: 8
+          type: string
+        name:
+          nullable: true
+          type: string
+      required:
+      - email
+      - password
       type: object
     LoginRequest:
       example:
@@ -236,126 +623,129 @@ components:
       - email
       - password
       type: object
-    AuthTokens:
-      example:
-        expiresIn: 0
-        accessToken: accessToken
-        refreshToken: refreshToken
-      properties:
-        accessToken:
-          type: string
-        refreshToken:
-          type: string
-        expiresIn:
-          description: Seconds until expiration
-          type: integer
-      required:
-      - accessToken
-      - expiresIn
-      - refreshToken
-      type: object
     User:
       example:
-        createdAt: 2000-01-23T04:56:07.000+00:00
         name: name
-        id: id
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: 0
         email: email
       properties:
         id:
-          type: string
+          type: integer
         email:
           format: email
           type: string
         name:
           nullable: true
           type: string
-        createdAt:
+        created_at:
           format: date-time
           type: string
       required:
-      - createdAt
+      - created_at
       - email
       - id
       type: object
-    Intent:
+    AuthSessionResponse:
       example:
-        createdAt: 2000-01-23T04:56:07.000+00:00
-        description: description
-        id: id
-        title: List users
-        version: 1.0.0
-        key: users.list
+        expiresIn: 6
+        accessToken: accessToken
+        user:
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: 0
+          email: email
+        refreshToken: refreshToken
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+      required:
+      - accessToken
+      - expiresIn
+      - refreshToken
+      - user
+      type: object
+    Scope:
       properties:
         id:
-          type: string
-        key:
-          description: Unique intent key (slug-like)
-          example: users.list
-          type: string
-        title:
-          example: List users
-          type: string
-        description:
+          type: integer
+        org_id:
           nullable: true
+          type: integer
+        name:
           type: string
-        version:
-          example: 1.0.0
+        type:
+          enum:
+          - user
+          - org
           type: string
-        createdAt:
-          format: date-time
+        verification_status:
+          enum:
+          - unverified
+          - pending
+          - verified
+          - revoked
           type: string
       required:
-      - createdAt
       - id
-      - key
-      - title
+      - name
+      - type
+      - verification_status
       type: object
-    IntentCreateRequest:
-      example:
-        description: description
-        title: title
-        key: key
+    authRefresh_request:
       properties:
-        key:
-          type: string
-        title:
-          type: string
-        description:
-          nullable: true
+        refreshToken:
           type: string
       required:
-      - key
-      - title
+      - refreshToken
       type: object
-    IntentListResponse:
-      example:
-        nextCursor: nextCursor
-        items:
-        - createdAt: 2000-01-23T04:56:07.000+00:00
-          description: description
-          id: id
-          title: List users
-          version: 1.0.0
-          key: users.list
-        - createdAt: 2000-01-23T04:56:07.000+00:00
-          description: description
-          id: id
-          title: List users
-          version: 1.0.0
-          key: users.list
+    authLogout_request:
       properties:
-        items:
-          items:
-            $ref: '#/components/schemas/Intent'
-          type: array
-        nextCursor:
-          nullable: true
+        refreshToken:
+          type: string
+      type: object
+    authPasswordResetRequest_request:
+      properties:
+        email:
+          format: email
           type: string
       required:
-      - items
+      - email
+      type: object
+    authPasswordResetRequest_200_response:
+      example:
+        expiresIn: 0
+        message: message
+        resetToken: resetToken
+      properties:
+        message:
+          type: string
+        resetToken:
+          nullable: true
+          type: string
+        expiresIn:
+          nullable: true
+          type: integer
+      type: object
+    authPasswordResetConfirm_request:
+      properties:
+        token:
+          type: string
+        newPassword:
+          minLength: 8
+          type: string
+      required:
+      - newPassword
+      - token
       type: object
   securitySchemes:
     bearerAuth:
-      bearerFormat: JWT
+      bearerFormat: JWT-or-PAT
       scheme: bearer
       type: http
