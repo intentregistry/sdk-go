@@ -62,6 +62,8 @@ type APIClient struct {
 	ScopesAPI *ScopesAPIService
 
 	TrustedPublishingAPI *TrustedPublishingAPIService
+
+	UsersAPI *UsersAPIService
 }
 
 type service struct {
@@ -87,6 +89,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.RegistryIndexAPI = (*RegistryIndexAPIService)(&c.common)
 	c.ScopesAPI = (*ScopesAPIService)(&c.common)
 	c.TrustedPublishingAPI = (*TrustedPublishingAPIService)(&c.common)
+	c.UsersAPI = (*UsersAPIService)(&c.common)
 
 	return c
 }

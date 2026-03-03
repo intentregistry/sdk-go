@@ -103,6 +103,8 @@ Class | Method | HTTP request | Description
 *TrustedPublishingAPI* | [**V1PackagesScopeNameVersionsVersionProvenanceGet**](docs/TrustedPublishingAPI.md#v1packagesscopenameversionsversionprovenanceget) | **Get** /v1/packages/{scope}/{name}/versions/{version}/provenance | Get provenance for a package version
 *TrustedPublishingAPI* | [**V1PackagesScopeNameVersionsVersionProvenancePut**](docs/TrustedPublishingAPI.md#v1packagesscopenameversionsversionprovenanceput) | **Put** /v1/packages/{scope}/{name}/versions/{version}/provenance | Upsert provenance for a package version
 *TrustedPublishingAPI* | [**V1PublishOidcExchangePost**](docs/TrustedPublishingAPI.md#v1publishoidcexchangepost) | **Post** /v1/publish/oidc/exchange | Exchange trusted OIDC identity for short-lived publish token
+*UsersAPI* | [**GetMe**](docs/UsersAPI.md#getme) | **Get** /v1/users/me | Get current user profile
+*UsersAPI* | [**UpdateMe**](docs/UsersAPI.md#updateme) | **Patch** /v1/users/me | Update current user profile
 
 
 ## Documentation For Models
@@ -118,6 +120,7 @@ Class | Method | HTTP request | Description
  - [LoginRequest](docs/LoginRequest.md)
  - [Scope](docs/Scope.md)
  - [SignupRequest](docs/SignupRequest.md)
+ - [UpdateUserProfileRequest](docs/UpdateUserProfileRequest.md)
  - [User](docs/User.md)
 
 

@@ -9,6 +9,7 @@ servers:
 tags:
 - name: Health
 - name: Auth
+- name: Users
 - name: Packages
 - name: Registry Governance
 - name: Registry Index
@@ -182,6 +183,65 @@ paths:
       summary: Delete PAT
       tags:
       - Auth
+  /v1/users/me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: Current user
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - bearerAuth: []
+      summary: Get current user profile
+      tags:
+      - Users
+    patch:
+      operationId: updateMe
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserProfileRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: User updated
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: User not found
+      security:
+      - bearerAuth: []
+      summary: Update current user profile
+      tags:
+      - Users
   /v1/packages/{scope}/{name}/resolve:
     get:
       operationId: resolvePackage
@@ -622,6 +682,17 @@ components:
       required:
       - email
       - password
+      type: object
+    UpdateUserProfileRequest:
+      example:
+        name: name
+      properties:
+        name:
+          description: Display name. Use an empty string to clear.
+          maxLength: 120
+          type: string
+      required:
+      - name
       type: object
     User:
       example:

@@ -9,6 +9,7 @@ api_registry_governance.go
 api_registry_index.go
 api_scopes.go
 api_trusted_publishing.go
+api_users.go
 client.go
 configuration.go
 docs/AuthAPI.md
@@ -29,7 +30,9 @@ docs/Scope.md
 docs/ScopesAPI.md
 docs/SignupRequest.md
 docs/TrustedPublishingAPI.md
+docs/UpdateUserProfileRequest.md
 docs/User.md
+docs/UsersAPI.md
 git_push.sh
 go.mod
 go.sum
@@ -44,11 +47,8 @@ model_health_response.go
 model_login_request.go
 model_scope.go
 model_signup_request.go
+model_update_user_profile_request.go
 model_user.go
 response.go
-test/api_packages_test.go
-test/api_registry_governance_test.go
-test/api_registry_index_test.go
-test/api_scopes_test.go
-test/api_trusted_publishing_test.go
+test/api_users_test.go
 utils.go
