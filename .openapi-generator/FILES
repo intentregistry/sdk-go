@@ -50,5 +50,4 @@ model_signup_request.go
 model_update_user_profile_request.go
 model_user.go
 response.go
-test/api_users_test.go
 utils.go
