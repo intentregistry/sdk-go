@@ -88,6 +88,8 @@ Class | Method | HTTP request | Description
 *AuthAPI* | [**DeletePAT**](docs/AuthAPI.md#deletepat) | **Delete** /v1/auth/tokens/{id} | Delete PAT
 *AuthAPI* | [**ListPATs**](docs/AuthAPI.md#listpats) | **Get** /v1/auth/tokens | List personal access tokens (PAT)
 *HealthAPI* | [**HealthCheck**](docs/HealthAPI.md#healthcheck) | **Get** /health | Health check
+*PackagesAPI* | [**CreatePackage**](docs/PackagesAPI.md#createpackage) | **Post** /v1/packages | Create package
+*PackagesAPI* | [**ListPackages**](docs/PackagesAPI.md#listpackages) | **Get** /v1/packages | List public packages for catalog discovery
 *PackagesAPI* | [**ResolvePackage**](docs/PackagesAPI.md#resolvepackage) | **Get** /v1/packages/{scope}/{name}/resolve | Resolve package install target
 *RegistryGovernanceAPI* | [**V1PackagesScopeNameTagsGet**](docs/RegistryGovernanceAPI.md#v1packagesscopenametagsget) | **Get** /v1/packages/{scope}/{name}/tags | List dist-tags for a package
 *RegistryGovernanceAPI* | [**V1PackagesScopeNameTagsTagPut**](docs/RegistryGovernanceAPI.md#v1packagesscopenametagstagput) | **Put** /v1/packages/{scope}/{name}/tags/{tag} | Set dist-tag target version (admin)
@@ -118,6 +120,9 @@ Class | Method | HTTP request | Description
  - [ErrorResponse](docs/ErrorResponse.md)
  - [HealthResponse](docs/HealthResponse.md)
  - [LoginRequest](docs/LoginRequest.md)
+ - [PackageListItem](docs/PackageListItem.md)
+ - [PackagesListResponse](docs/PackagesListResponse.md)
+ - [PackagesPagination](docs/PackagesPagination.md)
  - [Scope](docs/Scope.md)
  - [SignupRequest](docs/SignupRequest.md)
  - [UpdateUserProfileRequest](docs/UpdateUserProfileRequest.md)
